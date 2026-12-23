@@ -1,0 +1,76 @@
+---
+layout: base.njk
+title: "Lab — Stefano Girard"
+description: "Small computer-vision experiments to try in your browser: object detection and hand tracking on your camera or your photos. Nothing is uploaded."
+activeNav: lab
+permalink: /pages/lab.html
+scripts: ["/vision.js?v=13", "/lab.js?v=4"]
+---
+        <div class="container">
+            <section class="work-section">
+                <h1 class="sr-only">Lab</h1>
+                <p class="work-lead">Small experiments to try. The models run in your browser: your camera and your photos never leave your device.</p>
+
+                <!-- CAMERA DETECTION -->
+                <article class="case">
+                    <div class="case-text">
+                        <span class="case-num">Experiment 01</span>
+                        <h2>What does the camera see?</h2>
+                        <p>Point your camera at the room. A small detector trained on 80 everyday classes (people, cups, phones, chairs, bottles…) labels what it recognises, frame by frame.</p>
+                        <p class="case-note">Try holding up a cup, a phone or a book.</p>
+                    </div>
+                    <div class="case-visual">
+                        <div class="demo lab-demo" data-lab="detect">
+                            <div class="lab-stage">
+                                <video muted playsinline></video>
+                                <canvas></canvas>
+                                <button class="lab-start" type="button">Start camera</button>
+                                <div class="vision-hud"><span class="hud-live"><span class="status-dot"></span><span class="hud-status">camera off</span></span><span class="hud-fps"></span></div>
+                            </div>
+                            <div class="vision-info"><span class="vi-tech">SSD MobileNet v2 · COCO</span><span class="vi-out"></span></div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- HANDS -->
+                <article class="case">
+                    <div class="case-text">
+                        <span class="case-num">Experiment 02</span>
+                        <h2>Grab it with your hand.</h2>
+                        <p>Open your hand over the box and close it into a fist to grab it. Move it into the drop zone, then open your hand: the box stays where you left it. The camera follows 21 points on your hand to tell an open hand from a fist.</p>
+                        <p class="case-note">The same tracking tells a robot to stop when a hand enters its area.</p>
+                    </div>
+                    <div class="case-visual">
+                        <div class="demo lab-demo" data-lab="hands">
+                            <div class="lab-stage">
+                                <video muted playsinline></video>
+                                <canvas></canvas>
+                                <button class="lab-start" type="button">Start camera</button>
+                                <div class="vision-hud"><span class="hud-live"><span class="status-dot"></span><span class="hud-status">camera off</span></span><span class="hud-fps"></span></div>
+                            </div>
+                            <div class="vision-info"><span class="vi-tech">MediaPipe hand landmarks</span><span class="vi-out"></span></div>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- PHOTO -->
+                <article class="case case-last">
+                    <div class="case-text">
+                        <span class="case-num">Experiment 03</span>
+                        <h2>Drop a photo.</h2>
+                        <p>No camera? Pick or drop any photo and the detector will label it. It stays on your device: nothing is sent anywhere.</p>
+                    </div>
+                    <div class="case-visual">
+                        <div class="demo lab-demo" data-lab="photo">
+                            <label class="lab-drop">
+                                <input type="file" accept="image/*" hidden>
+                                <img alt="">
+                                <canvas></canvas>
+                                <span class="lab-drop-hint">Drop a photo here, or click to choose one</span>
+                            </label>
+                            <div class="vision-info"><span class="vi-tech">SSD MobileNet v2 · COCO</span><span class="vi-out"></span></div>
+                        </div>
+                    </div>
+                </article>
+            </section>
+        </div>

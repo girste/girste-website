@@ -1,0 +1,221 @@
+---
+layout: base.njk
+title: "Work — Stefano Girard"
+description: "Developer working on AI: computer vision, datasets and model training, language models, edge and GPU hardware, machine monitoring, Linux infrastructure."
+activeNav: work
+permalink: /pages/work.html
+scripts: ["/vision.js?v=13", "/work.js?v=18", "/twin.js?v=10"]
+---
+        <div class="container">
+            <section class="work-section">
+                <h1 class="sr-only">Work</h1>
+                <!-- VISION, first thing on the page -->
+                <div class="work-top">
+                    <div class="demo demo-vision" data-demo="vision">
+                        <div class="vision-tabs" role="tablist"></div>
+                        <div class="vision-stage">
+                            <video muted loop playsinline preload="none" crossorigin="anonymous"></video>
+                            <canvas class="vision-overlay"></canvas>
+                            <div class="vision-hud">
+                                <span class="hud-live"><span class="status-dot"></span><span class="hud-status">waiting…</span></span>
+                                <span class="hud-fps"></span>
+                            </div>
+                            <div class="vision-big"></div>
+                        </div>
+                        <div class="vision-info"><span class="vi-tech"></span><span class="vi-out"></span></div>
+                        <div class="ops">
+                            <div class="ops-head"><span class="ops-dot"></span>Ops assistant <em>language model · reads the detections and the flight schedule</em></div>
+                            <div class="ops-body"></div>
+                            <p class="ops-note">Detections are live. The flight schedule is made up, and the notes show the kind of update the language model writes from it.</p>
+                        </div>
+                    </div>
+                    <p class="work-size">All of this runs in your browser tab, on an 18 MB model. Imagine it on dedicated hardware.</p>
+                    <p class="subhead work-note">The videos are public stock footage. Client work stays private.</p>
+                </div>
+
+                <p class="work-lead">I work with AI, on AI and for AI. Talking to a machine is no longer one-way: now it answers, looks and suggests. I try to get the most out of small models, running on your own hardware: it's safer, and it costs less.</p>
+
+                <!-- 02 DATASETS + TRAINING -->
+                <article class="case">
+                    <div class="case-text">
+                        <span class="case-num">01 — Datasets &amp; training</span>
+                        <h2>Teaching a camera something new.</h2>
+                        <p>Ready-made models know people, cars and cups. A factory needs its own parts, defects and gestures. So I build the dataset: footage from the real line, every object labelled by hand. Then I train the model on our own GPUs and shrink it until it runs in real time on a small computer next to the camera.</p>
+                    </div>
+                    <div class="case-visual">
+                        <div class="card card-train" data-demo="train">
+                            <div class="label-stage">
+                                <video src="/media/boxes.mp4" muted playsinline preload="auto"></video>
+                                <div class="label-box"><em>box</em></div>
+                                <canvas class="label-live"></canvas>
+                                <div class="deploy" aria-hidden="true">
+                                    <div class="dp-node"><svg viewBox="0 0 48 48"><rect x="8" y="6" width="32" height="36" rx="3"/><path d="M14 14h20M14 20h20M14 26h20"/><circle cx="34" cy="35" r="1.6"/></svg><span>GPU server<br><small>where it was trained</small></span></div>
+                                    <div class="dp-wire"><i>box model · 6 MB</i></div>
+                                    <div class="dp-node"><svg viewBox="0 0 48 48"><rect x="6" y="22" width="24" height="16" rx="2"/><path d="M11 30h14"/><rect x="31" y="10" width="12" height="8" rx="1.5"/><path d="M37 18v14M33 38h8"/></svg><span>Edge computer<br><small>next to the camera</small></span></div>
+                                </div>
+                                <svg class="label-cursor" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 8-6 1.5L10 19z" fill="#fff" stroke="#111" stroke-width="1.2" stroke-linejoin="round"/></svg>
+                            </div>
+                            <ol class="pipeline">
+                                <li><b>Collect</b><span>Footage from the real line, in every light and every shift.</span></li>
+                                <li><b>Label</b><span>A box drawn around every object, frame after frame.</span></li>
+                                <li><b>Train</b><span>The model learns from the examples, on our own GPUs.</span></li>
+                                <li><b>Deploy</b><span>The model is copied to a small computer by the camera. From then on it finds every box by itself.</span></li>
+                            </ol>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- 03 LLM -->
+                <article class="case">
+                    <div class="case-text">
+                        <span class="case-num">02 — Language models</span>
+                        <h2>Open models that know your business.</h2>
+                        <p>A general chatbot knows a little about everything. Fine-tuned on a company's own manuals, tickets and procedures, an open model gives the precise answer instead. I train and run these models on the company's own hardware, so nothing leaves the building.</p>
+                    </div>
+                    <div class="case-visual">
+                        <div class="card card-chat" data-demo="ft">
+                            <div class="chat-toggle" role="tablist">
+                                <button type="button" data-mode="base">Generic model</button>
+                                <button type="button" data-mode="tuned">Fine-tuned</button>
+                            </div>
+                            <div class="chat">
+                                <p class="bubble q"></p>
+                                <p class="bubble a"></p>
+                            </div>
+                            <p class="card-note">Illustrative example.</p>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- 04 HARDWARE -->
+                <article class="case case-wide">
+                    <div class="case-text">
+                        <span class="case-num">03 — Hardware</span>
+                        <h2>Where the real ones run.</h2>
+                        <p>Models are trained and tested on machines like these, then moved to servers or to small computers next to the cameras.</p>
+                    </div>
+                    <div class="case-visual">
+                        <div class="hw">
+                            <figure class="hw-card">
+                                <svg class="hw-draw" viewBox="0 0 240 170" aria-label="Technical drawing of the NVIDIA DGX Spark">
+                                    <g class="ln">
+                                        <path d="M40 70 L120 40 L200 70 L120 100 Z"/>
+                                        <path d="M40 70 L40 96 L120 126 L120 100"/>
+                                        <path d="M200 70 L200 96 L120 126"/>
+                                    </g>
+                                    <g class="fine">
+                                        <path d="M48 76 L48 92 M56 79 L56 95 M64 82 L64 98 M72 85 L72 101 M80 88 L80 104 M88 91 L88 107 M96 94 L96 110 M104 97 L104 113 M112 100 L112 116"/>
+                                        <path d="M128 109 L192 85"/>
+                                    </g>
+                                    <g class="dim">
+                                        <path d="M40 104 L40 140 M120 134 L120 160 M36 136 L116 158" />
+                                        <text x="54" y="160">150 mm</text>
+                                        <path d="M208 70 L224 70 M208 96 L224 96 M218 70 L218 96"/>
+                                        <text x="200" y="114">50.5</text>
+                                    </g>
+                                </svg>
+                                <figcaption>
+                                    <span class="hw-role">The lab</span>
+                                    <h3>NVIDIA DGX Spark</h3>
+                                    <p>Where models are fine-tuned and tested: language, speech and vision.</p>
+                                    <p class="hw-fact">An AI supercomputer that fits on a desk.</p>
+                                </figcaption>
+                            </figure>
+                            <figure class="hw-card">
+                                <svg class="hw-draw" viewBox="0 0 240 170" aria-label="Technical drawing of an NVIDIA H200 module">
+                                    <g class="ln">
+                                        <rect x="30" y="30" width="180" height="110" rx="4"/>
+                                        <rect x="92" y="58" width="56" height="54" rx="2"/>
+                                    </g>
+                                    <g class="fine">
+                                        <rect x="66" y="58" width="18" height="15"/><rect x="66" y="77.5" width="18" height="15"/><rect x="66" y="97" width="18" height="15"/>
+                                        <rect x="156" y="58" width="18" height="15"/><rect x="156" y="77.5" width="18" height="15"/><rect x="156" y="97" width="18" height="15"/>
+                                        <path d="M100 66 L140 66 M100 74 L140 74 M100 82 L140 82 M100 90 L140 90 M100 98 L140 98 M100 106 L140 106"/>
+                                        <circle cx="40" cy="40" r="3"/><circle cx="200" cy="40" r="3"/><circle cx="40" cy="130" r="3"/><circle cx="200" cy="130" r="3"/>
+                                    </g>
+                                    <g class="dim">
+                                        <path d="M84 52 L84 46 L66 46 L66 52"/><text x="56" y="42">HBM3e</text>
+                                        <path d="M120 112 L120 152"/><text x="98" y="164">GPU die</text>
+                                    </g>
+                                </svg>
+                                <figcaption>
+                                    <span class="hw-role">Production</span>
+                                    <h3>NVIDIA H200</h3>
+                                    <p>Serving language models and avatars on-premise, air-gapped when needed.</p>
+                                    <p class="hw-fact">A data-centre GPU built to run large language models.</p>
+                                </figcaption>
+                            </figure>
+                            <figure class="hw-card">
+                                <svg class="hw-draw" viewBox="0 0 240 170" aria-label="Technical drawing of the NVIDIA Jetson AGX Orin">
+                                    <g class="ln">
+                                        <path d="M50 64 L130 38 L200 62 L120 88 Z"/>
+                                        <path d="M50 64 L50 104 L120 128 L120 88"/>
+                                        <path d="M200 62 L200 102 L120 128"/>
+                                    </g>
+                                    <g class="fine">
+                                        <path d="M66 59 L146 85 M76 56 L156 82 M86 52 L166 79 M96 49 L176 75 M106 46 L186 72 M116 43 L192 68"/>
+                                        <circle cx="125" cy="63" r="12"/>
+                                        <path d="M58 98 L58 106 M66 101 L66 109 M74 104 L74 112"/>
+                                    </g>
+                                    <g class="dim">
+                                        <path d="M50 110 L50 146 M120 134 L120 162 M46 142 L116 158"/>
+                                        <text x="54" y="166">110 mm</text>
+                                    </g>
+                                </svg>
+                                <figcaption>
+                                    <span class="hw-role">The edge</span>
+                                    <h3>NVIDIA Jetson AGX Orin</h3>
+                                    <p>Vision models next to the cameras, in real time, updated remotely.</p>
+                                    <p class="hw-fact">A palm-sized AI computer that sits next to the cameras.</p>
+                                </figcaption>
+                            </figure>
+                        </div>
+                        <p class="card-note">Drawings simplified, not to scale.</p>
+                    </div>
+                </article>
+
+                <!-- 05 DIGITAL TWIN -->
+                <article class="case">
+                    <div class="case-text">
+                        <span class="case-num">04 — Digital twin</span>
+                        <h2>The street, copied live in 3D.</h2>
+                        <p>A digital twin is a live 3D copy of a real place, kept in step by its cameras. Here the camera sees people and cars; each one is placed on a 3D map of the junction, in the same spot, as it moves. On that copy, AI can count, measure and suggest: who is crossing, who is waiting, when the light should change.</p>
+                        <p class="case-note">Left: real footage. Right: the twin, built only from what the model detects in that footage. Drag to turn it.</p>
+                    </div>
+                    <div class="case-visual">
+                        <div class="card card-twin" data-twin>
+                            <div class="twin-pair">
+                                <div class="twin-video"><video muted playsinline loop preload="none" src="/media/overhead.mp4"></video><canvas></canvas><span>camera</span></div>
+                                <div class="twin-stage"><canvas class="twin-3d"></canvas><span>3D twin</span></div>
+                            </div>
+                            <div class="twin-stats">
+                                <div><span><i class="dot-cross"></i>On the crossing</span><b data-stat="crossing">0</b></div>
+                                <div><span><i class="dot-kerb"></i>On the pavement</span><b data-stat="kerb">0</b></div>
+                                <div><span><i class="dot-car"></i>Cars</span><b data-stat="cars">0</b></div>
+                            </div>
+                            <div class="twin-ai"><span class="ops-dot"></span><p></p></div>
+                            <p class="card-note">Everything in the 3D view comes from the detections on the video. The traffic lights in the twin are a suggestion, not the real ones.</p>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- 06 LINUX -->
+                <article class="case case-last">
+                    <div class="case-text">
+                        <span class="case-num">05 — Linux &amp; infrastructure</span>
+                        <h2>Servers set up by code, checked by code.</h2>
+                        <p>Linux servers set up and hardened automatically, across several cloud providers and on-premise. To check the result I wrote <a href="https://github.com/girste/CHIHUAUDIT" target="_blank" rel="noopener">Chihuaudit</a>, an open-source tool that audits a server in seconds: 87 checks in a single binary.</p>
+                    </div>
+                    <div class="case-visual">
+                        <div class="demo demo-term" data-demo="term">
+                            <div class="term-bar"><span></span><span></span><span></span><em>ssh edge-01</em></div>
+                            <pre class="term-body"></pre>
+                        </div>
+                    </div>
+                </article>
+
+                <div class="work-more">
+                    <a href="https://github.com/girste" target="_blank" rel="noopener" class="big-link">github.com/girste ↗</a>
+                </div>
+            </section>
+        </div>

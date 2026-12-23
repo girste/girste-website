@@ -1,107 +1,101 @@
 ---
 layout: base.njk
-title: "Stefano Girard — Digital Product Builder"
-description: "Stefano Girard — Digital Product Builder. Designing and building end-to-end digital experiences with an AI-first approach."
+title: "Stefano Girard"
+description: "Stefano Girard, AI specialist."
+hideNav: true
 ---
         <div class="container">
-            <section class="hero">
-                <h1>Digital Product<br>Builder.</h1>
-                <button id="theme-pill">press me</button>
-                <p class="subhead">
-                    Fully AI-native, deeply technical and genuinely passionate about where this is all going. Design is where I started, innovation is where I live.
-                </p>
-
-                <div class="simple-split">
-                    <div class="split-opt">
-                        <h3>Selection 01</h3>
-                        <a href="/pages/tech.html">AI-First Stack →</a>
-                    </div>
-                    <div class="split-opt">
-                        <h3>Selection 02</h3>
-                        <a href="/pages/design.html">Design Portfolio →</a>
-                    </div>
-                </div>
-
-                <span class="featured-label">Featured Projects</span>
-                <div class="home-projects">
-                    {% for p in projects %}
-                    {% if p.featured_home %}
-                    <a href="projects/{{ p.slug }}.html" class="project-card">
-                        <div class="img-wrap">
-                            <img src="{{ p.cover_image }}" alt="{{ p.name }}" loading="lazy">
-                        </div>
-                        <div class="project-info">
-                            <h4>{{ p.name }}</h4>
-                            <span>{{ p.card_tag }}</span>
-                        </div>
-                    </a>
-                    {% endif %}
-                    {% endfor %}
-                </div>
+            <section class="home">
+                <h1 class="home-name" data-tag="name (person)">Stefano<br>Girard.</h1>
+                <p class="home-sub" data-tag="text (description)">AI specialist. Curious since the 56k era.</p>
+                <nav class="home-links">
+                    <a href="/pages/work.html" data-tag="link (internal)">Work →</a>
+                    <a href="/pages/lab.html" data-tag="link (internal)">Lab →</a>
+                    <a href="/pages/about.html" data-tag="link (internal)">Me →</a>
+                </nav>
+                <div class="lock" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="lock-label"></span></div>
             </section>
         </div>
 <script>
-(function(){
-    var themes=['','theme-1','theme-2','theme-3','theme-4','theme-5','theme-6'];
-    var labels=['press me','once more?','sure?','really?','...','ok.','HELP'];
-    var FONTS='https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Space+Mono:wght@400;700&family=Comfortaa:wght@700&family=Bebas+Neue&family=Comic+Neue:wght@700&family=Orbitron:wght@400;700&display=swap';
-    var fontsLoaded=false;
-    function loadFonts(){if(fontsLoaded)return;var l=document.createElement('link');l.rel='stylesheet';l.href=FONTS;document.head.appendChild(l);fontsLoaded=true;}
+/* A detection box that locks onto the page like a tracker: on the name by default, on whatever you point at. */
+(function () {
+    var home = document.querySelector('.home'), box = home.querySelector('.lock'), label = box.querySelector('.lock-label');
+    var name = home.querySelector('.home-name'), targets = home.querySelectorAll('[data-tag]');
+    var current = null, reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var scores = { 'name (person)': [94, 98], 'text (description)': [88, 93], 'link (internal)': [96, 99], 'text': [90, 95], 'letter': [81, 89], 'digit': [84, 91], 'space': [72, 84], 'punctuation': [78, 87], 'symbol': [80, 88] };
 
-    var WA_COLORS=['#FF0000','#FF6600','#FF9900','#FFCC00','#CCDD00','#33AA00','#00AA88','#0088CC','#0044FF','#6600CC','#AA00BB','#DD0077','#FF0044','#FF3300','#FF7700'];
-    function applyWordArt(){
-        var h1=document.querySelector('h1');
-        if(!h1||h1.dataset.waOrig)return;
-        h1.dataset.waOrig=h1.innerHTML;
-        var html=h1.innerHTML,result='',ci=0;
-        for(var i=0;i<html.length;i++){
-            if(html[i]==='<'){var e=html.indexOf('>',i);result+=html.slice(i,e+1);i=e;}
-            else if(html[i]===' '||html[i]==='\n'){result+=html[i];}
-            else{result+='<span class="wl" style="color:'+WA_COLORS[ci%WA_COLORS.length]+'">'+html[i]+'</span>';ci++;}
+    var sel = null;                    /* selected text inside a target, if any */
+    function rect(el) {
+        var r = el.getBoundingClientRect(), h = home.getBoundingClientRect(), pad = 14;
+        if (sel && sel.el === el) { r = sel.range.getBoundingClientRect(); pad = 8; }
+        else if (el === name) {             /* fit the box to the glyphs, not the full-width block */
+            var rg = document.createRange(); rg.selectNodeContents(el); r = rg.getBoundingClientRect();
         }
-        h1.innerHTML=result;
+        return { x: r.left - h.left - pad, y: r.top - h.top - pad, w: r.width + pad * 2, h: r.height + pad * 2 };
     }
-    function removeWordArt(){
-        var h1=document.querySelector('h1');
-        if(h1&&h1.dataset.waOrig){h1.innerHTML=h1.dataset.waOrig;delete h1.dataset.waOrig;}
-    }
-
-    function applyMiniScreen(){
-        if(document.getElementById('mini-screen'))return;
-        var shell=document.createElement('div');
-        shell.id='mini-screen';
-        shell.style.cssText='position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(0.32);width:100vw;height:100vh;transform-origin:center center;background:#fff;overflow:hidden;';
-        var hdr=document.querySelector('header.site-header');
-        var mn=document.querySelector('main');
-        hdr.style.position='absolute';
-        shell.appendChild(hdr);
-        shell.appendChild(mn);
-        document.body.appendChild(shell);
-    }
-    function removeMiniScreen(){
-        var shell=document.getElementById('mini-screen');
-        if(!shell)return;
-        var hdr=shell.querySelector('header.site-header');
-        var mn=shell.querySelector('main');
-        if(hdr){hdr.style.position='';document.body.insertBefore(hdr,document.body.firstChild);}
-        if(mn){document.body.insertBefore(mn,shell);}
-        shell.remove();
+    function score(tag) { var s = scores[tag]; return (s[0] + Math.random() * (s[1] - s[0])) / 100; }
+    function text(el) { var k = sel && sel.el === el ? sel.kind : el.dataset.tag; return k + (sel && sel.el === el ? ' · highlighted' : '') + ' · ' + score(k).toFixed(2); }
+    function lockOn(el) {
+        current = el;
+        var r = rect(el);
+        box.style.transform = 'translate(' + r.x + 'px,' + r.y + 'px)';
+        box.style.width = r.w + 'px'; box.style.height = r.h + 'px';
+        label.textContent = text(el);
     }
 
-    var pill=document.getElementById('theme-pill');
-    pill.dataset.themeIndex='0';
-    pill.addEventListener('click',function(){
-        loadFonts();
-        var idx=parseInt(this.dataset.themeIndex||'0');
-        if(idx===4)removeWordArt();
-        if(idx===5)removeMiniScreen();
-        if(idx>0)document.body.classList.remove(themes[idx]);
-        idx=(idx+1)%themes.length;
-        this.dataset.themeIndex=String(idx);
-        if(idx>0)document.body.classList.add(themes[idx]);
-        if(idx===4)applyWordArt();
-        if(idx===5)applyMiniScreen();
-        this.textContent=labels[idx];
+    /* Acquire: start wide and loose, then lock. */
+    var h = home.getBoundingClientRect();
+    box.style.transition = 'none';
+    box.style.transform = 'translate(-8px,-8px)'; box.style.width = (h.width + 16) + 'px'; box.style.height = (h.height + 16) + 'px';
+    label.textContent = 'scanning…';
+    setTimeout(function () {
+        box.classList.add('on');
+        setTimeout(function () { box.style.transition = ''; lockOn(name); box.classList.add('locked'); }, reduced ? 0 : 700);
+    }, 30);
+
+    /* Touch screens have no hover: let the tracker hop between targets on its own. */
+    if (!reduced && matchMedia('(hover: none)').matches) {
+        var i = 0;
+        setInterval(function () { i = (i + 1) % targets.length; lockOn(targets[i]); }, 2600);
+    }
+
+    targets.forEach(function (el) {
+        el.addEventListener('mouseenter', function () { lockOn(el); });
+        el.addEventListener('focus', function () { lockOn(el); });
     });
+    home.addEventListener('mouseleave', function () { if (!sel) lockOn(name); });
+
+    /* Select some text and the tracker follows the highlight. */
+    var hovered = null;
+    document.addEventListener('selectionchange', function () {
+        var s = getSelection(), info = null;
+        if (s && s.rangeCount && !s.isCollapsed) {
+            var r = s.getRangeAt(0), n = r.commonAncestorContainer, el = (n.nodeType === 1 ? n : n.parentElement).closest('[data-tag]');
+            if (el && home.contains(el)) {
+                /* whole element keeps its tag, part of it is text; one character says what it is */
+                var raw = s.toString(), t = raw.trim();
+                var norm = function (x) { return x.replace(/[^0-9A-Za-zÀ-ÿ]/g, '').toLowerCase(); };
+                var picked = norm(raw), whole = norm(el.textContent), kind;
+                if (!t) kind = 'space';
+                else if (picked && picked === whole) kind = el.dataset.tag;
+                else if (t.length === 1) kind = /[A-Za-zÀ-ÿ]/.test(t) ? 'letter' : /\d/.test(t) ? 'digit' : /[.,;:!?'"’()\-–—…]/.test(t) ? 'punctuation' : 'symbol';
+                else kind = picked ? 'text' : 'punctuation';
+                if (raw.length) info = { el: el, range: r, kind: kind };
+            }
+        }
+        if (!info && !sel) return;
+        if (info && !sel) hovered = current;
+        sel = info;
+        lockOn(sel ? sel.el : (hovered || name));
+    });
+    window.addEventListener('resize', function () { if (current) lockOn(current); });
+
+    /* A tracker never sits perfectly still: tiny re-fits and a live score. */
+    if (!reduced) setInterval(function () {
+        if (!current) return;
+        var r = rect(current), j = function () { return (Math.random() - 0.5) * 3; };
+        box.style.transform = 'translate(' + (r.x + j()) + 'px,' + (r.y + j()) + 'px)';
+        label.textContent = text(current);
+    }, 1400);
 })();
 </script>

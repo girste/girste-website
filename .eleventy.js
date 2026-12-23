@@ -5,6 +5,12 @@ module.exports = function(eleventyConfig) {
     eleventyConfig.addPassthroughCopy("src/CNAME");
     eleventyConfig.addPassthroughCopy("src/speq-img.png");
     eleventyConfig.addPassthroughCopy("src/chihu-img.png");
+    eleventyConfig.addPassthroughCopy("src/work.js");
+    eleventyConfig.addPassthroughCopy("src/twin.js");
+    eleventyConfig.addPassthroughCopy("src/vision.js");
+    eleventyConfig.addPassthroughCopy("src/lab.js");
+    eleventyConfig.addPassthroughCopy("src/models");
+    eleventyConfig.addPassthroughCopy("src/media");
 
     eleventyConfig.addFilter("sortByYear", (arr) =>
         [...arr].sort((a, b) => b.year - a.year)

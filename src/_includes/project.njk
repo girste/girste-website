@@ -1,6 +1,6 @@
 ---
 layout: base.njk
-activeNav: design
+activeNav: about
 ---
 {% set project = projects | getProject(slug) %}
 {% set next = projects | nextProject(slug) %}
@@ -43,7 +43,7 @@ activeNav: design
                 </div>
 
                 <div class="detail-nav">
-                    <a href="/pages/design.html" style="font-weight: 500;">← Portfolio</a>
+                    <a href="/pages/about.html#archive" style="font-weight: 500;">← Archive</a>
                     {% if next %}
                     <a href="/projects/{{ next.slug }}.html" style="font-weight: 500;">Next Project →</a>
                     {% endif %}

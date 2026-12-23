@@ -11,13 +11,13 @@ permalink: /pages/about.html
                 <div class="about-content" style="margin-top: 6rem;">
                     <div class="about-text">
                         <p>It started with WordArt tutorials from my dad and Lemmings sessions after school, back when 56k was broadband, MSN was the chat, and Netflix was eMule.</p>
-                        <p>From album covers for Turin's emerging hip hop and electronic scene, to photo retouching for diving and swimming competitions across northern Italy, to agency life, where I learned how digital communication actually works at scale. Small shops finding their voice, global corporates reaching thousands of employees across five continents. Both ends of the spectrum, same attention.</p>
-                        <p>When AI started becoming real, I was ready for it. It felt like something I had been waiting for a long time, and I jumped in with full enthusiasm. That also meant developing a sharper critical eye to separate short-lived hype from tools and products with actual staying power and cultural weight. In parallel, I shifted my career toward development and engineering, and today I work exclusively in that space, with AI as a core part of how I build.</p>
-                        <p>I've always run experiments and personal projects on the side, and I'll keep doing so. My place is in a tech/creative team that values curiosity over job titles.</p>
-                        <p style="font-size:1rem; color: var(--accent);">Off the clock: video games (you don't say?), bagna cauda, a local artisan market, and fishing. My family calls me "the brand manager". I take every product launch very seriously, including dinner.</p>
+                        <p>Then album covers for Turin's hip hop and electronic scene, photo retouching for diving and swimming competitions in northern Italy, and years in communication agencies, working for small shops and for global companies alike.</p>
+                        <p>When AI started to work for real, I followed it, and moved from design to development. Today I work on AI full time, trying to tell the useful tools from the hype.</p>
+                        <p>I've always had experiments and side projects going, and I still do. I like teams where curiosity counts more than job titles.</p>
+                        <p style="font-size:1rem; color: var(--accent);">Off the clock: video games (you don't say?), bagna cauda, a local artisan market, and fishing.</p>
 
                         <div style="margin-top: 4rem;">
-                            <a href="mailto:me@girste.com" style="font-size: 2.5rem; font-weight: 500; border-bottom: 2px solid #000; padding-bottom: 0.5rem;">me@girste.com</a>
+                            <a href="#" class="mail-btn" data-mail-u="s.girard" data-mail-d="mailbox.org">Mail me <span aria-hidden="true">↗</span></a>
                         </div>
 
                         <details class="timeline-toggle">
@@ -46,7 +46,31 @@ permalink: /pages/about.html
                             </div>
                         </details>
 
+                        <details class="timeline-toggle" id="archive">
+                            <summary>Design archive, 2018–2025</summary>
+                            <div class="archive-list">
+                                <div class="archive-item label">
+                                    <span></span>
+                                    <span class="year">Year</span>
+                                    <span class="title">Who</span>
+                                    <span class="role">What</span>
+                                </div>
+                                {% for p in projects | sortByYear %}
+                                <a href="/projects/{{ p.slug }}.html" class="archive-item">
+                                    <img src="{{ p.cover_image }}" class="archive-icon" alt="" loading="lazy">
+                                    <span class="year">{{ p.year }}</span>
+                                    <span class="title">{{ p.name }}</span>
+                                    <span class="role">{{ p.card_tag }}</span>
+                                </a>
+                                {% endfor %}
+                            </div>
+                        </details>
+
                     </div>
                 </div>
             </section>
         </div>
+<script>
+/* Open the archive when arriving from a project page (#archive). */
+if (location.hash === '#archive') { var a = document.getElementById('archive'); if (a) a.open = true; }
+</script>
