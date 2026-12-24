@@ -28,14 +28,15 @@
     }
 
     /* ---------- 01 VISION: three scenes, three techniques ---------- */
+    var LITE = window.Vision && window.Vision.lite;
     var SCENES = [
-        { label: 'Airport', src: '/media/airport.mp4', mode: 'detect', only: 'airplane', tiles: { y: 0.4, h: 0.42, n: 4 },
-          tech: 'object detection · SSD MobileNet v2, trained on COCO · the runway band is scanned in 4 tiles' },
+        { label: 'Airport', src: '/media/airport.mp4', mode: 'detect', only: 'airplane', tiles: { y: 0.4, h: 0.42, n: LITE ? 3 : 4 },
+          tech: 'object detection · SSD MobileNet v2, trained on COCO · the runway band is scanned in ' + (LITE ? 3 : 4) + ' tiles' },
         { label: 'Packing line', src: '/media/boxes.mp4', mode: 'count',
           tech: 'background subtraction + tracking · learns the empty line, then counts what crosses it · no neural network',
           counter: { learn: 1.8, top: 0.1, minArea: 0.03, boxW: 0.52, line: 0.62 } },
-        { label: 'City square', src: '/media/plaza.mp4', mode: 'street', grid: { rows: 2, cols: 4, y0: 0.1, y1: 0.9 },
-          tech: 'object detection + tracking · SSD MobileNet v2 · the frame is scanned in 8 tiles to catch small people' }
+        { label: 'City square', src: '/media/plaza.mp4', mode: 'street', grid: LITE ? { rows: 1, cols: 3, y0: 0.1, y1: 0.9 } : { rows: 2, cols: 4, y0: 0.1, y1: 0.9 },
+          tech: 'object detection + tracking · SSD MobileNet v2 · the frame is scanned in ' + (LITE ? 3 : 8) + ' tiles to catch small people' }
     ];
     /* Keeps an identity for each detected object across frames, with its recent path and whether it moves.
        Movement is measured against the frame, with hysteresis so the state does not flicker. */
@@ -170,10 +171,11 @@
                     if (!tracker) { tracker = new Tracker(vw, 0); probe = new MotionProbe(); }
                     live = tracker.update(preds, now);
                     probe.update(video, live, vw);
-                    live.forEach(function (t) { var b = t.bbox; V.box(m, b[0], b[1], b[2], b[3], tag(t.id) + (t.moving ? ' · moving' : ' · still')); });
+                    var narrow = m.w < 520;   /* small screens: just the letter, the colour says moving (green) or still (grey) */
+                    live.forEach(function (t) { var b = t.bbox; V.box(m, b[0], b[1], b[2], b[3], tag(t.id) + (narrow ? '' : t.moving ? ' · moving' : ' · still'), narrow && !t.moving ? '#cbd5e1' : undefined); });
                     var n = live.length;
                     big.innerHTML = '<b>' + n + '</b><span>airplane' + (n === 1 ? '' : 's') + ' in view</span>';
-                    out.innerHTML = '<b>' + live.filter(function (t) { return t.moving; }).length + '</b> moving · <b>' + live.filter(function (t) { return !t.moving; }).length + '</b> still';
+                    out.innerHTML = '<b>' + live.filter(function (t) { return t.moving; }).length + '</b> moving · <b style="color:#cbd5e1">' + live.filter(function (t) { return !t.moving; }).length + '</b> still';
                     if ((lastNote === 0 ? now - opsStart > 1500 : now - lastNote > 5000) && live.length) {
                         lastNote = now;
                         var pick = live.slice().sort(function (a, b) { return (b.moving - a.moving) || (b.w - a.w); }).slice(0, 3);
@@ -221,7 +223,9 @@
                 busy = false; frames++;
                 var now = performance.now();
                 if (now - lastT > 1000) { fpsEl.textContent = frames + ' fps'; frames = 0; lastT = now; }
-                requestAnimationFrame(tick);
+                /* on phones, pause between detections so video and scrolling stay smooth */
+                if (LITE && mode !== 'count') setTimeout(function () { requestAnimationFrame(tick); }, 260);
+                else requestAnimationFrame(tick);
             });
         }
 

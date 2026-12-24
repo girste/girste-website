@@ -509,3 +509,18 @@ details.timeline-toggle[open] summary::after { content: '−'; }
 }
 
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+.rear .lab-stage video { transform: none; }
+
+/* phones: keep the video readable */
+@media (max-width: 600px) {
+    .vision-hud { padding: 0.45rem 0.6rem; font-size: 0.62rem; }
+    .vision-big { right: 0.45rem; bottom: 0.45rem; padding: 0.25rem 0.5rem 0.3rem; border-radius: 7px; }
+    .vision-big b { font-size: 1.7rem; }
+    .vision-big span { font-size: 0.52rem; }
+    .vision-tabs button { font-size: 0.68rem; padding: 0.75rem 0.3rem; }
+    .vision-info { padding: 0.7rem 0.8rem; font-size: 0.66rem; }
+    .ops { padding: 0.8rem 0.8rem; }
+    .ops-body { min-height: 0; }
+    .ops-body p { font-size: 0.85rem; }
+}

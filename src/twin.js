@@ -63,12 +63,12 @@
             if (!best) { best = { id: nextId++, kind: kind, gx: g[0], gz: g[1], born: now, trail: [] }; tracks.push(best); }
             used[best.id] = 1; best.gx = g[0]; best.gz = g[1]; best.seen = now; best.bbox = b;
         });
-        tracks = tracks.filter(function (t) { return now - t.seen < 900; });
+        tracks = tracks.filter(function (t) { return now - t.seen < (V.lite ? 1600 : 900); });
     }
 
     function build(T, model) {
-        var renderer = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        var renderer = new T.WebGLRenderer({ canvas: cv, antialias: !V.lite, alpha: true, powerPreference: 'low-power' });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, V.lite ? 1.5 : 2));
         var scene = new T.Scene();
         var cam = new T.PerspectiveCamera(32, 1, 0.1, 400);
         scene.add(new T.HemisphereLight(0xffffff, 0xc9d1dc, 1.7));
@@ -190,20 +190,20 @@
         }
 
         /* detection loop on the video, drawing boxes on the camera side */
-        var busy = false, last = 0, running = false;
+        var busy = false, last = 0, running = false, nextAt = 0;
         function detect() {
-            if (busy || video.readyState < 2 || video.paused) return;
+            if (busy || video.readyState < 2 || video.paused || performance.now() < nextAt) return;
             busy = true;
             var vw = video.videoWidth, vh = video.videoHeight;
-            V.detectGrid(model, video, vw, vh, 0.35, { rows: 2, cols: 3, y0: 0, y1: 1 }).then(function (preds) {
+            V.detectGrid(model, video, vw, vh, 0.35, V.lite ? { rows: 1, cols: 2, y0: 0, y1: 1 } : { rows: 2, cols: 3, y0: 0, y1: 1 }).then(function (preds) {
                 preds = preds.filter(function (p) {
                     if (p.class === 'person') return p.bbox[3] > p.bbox[2] * 1.1 && p.bbox[3] < vh * 0.4;
                     return /^(car|truck|bus)$/.test(p.class);
                 });
                 track(preds, performance.now(), 960 / vw);
                 var m = V.fit(overlay, vw, vh), now = performance.now();
-                tracks.forEach(function (tr) { if (now - tr.seen < 50) { var b = tr.bbox; V.box(m, b[0], b[1], b[2], b[3], tr.kind === 'car' ? 'car' : '', tr.kind === 'car' ? '#22c55e' : '#38bdf8'); } });
-            }).catch(function () {}).then(function () { busy = false; });
+                tracks.forEach(function (tr) { if (now - tr.seen < 50 || (V.lite && now - tr.seen < 700)) { var b = tr.bbox; V.box(m, b[0], b[1], b[2], b[3], tr.kind === 'car' ? 'car' : '', tr.kind === 'car' ? '#22c55e' : '#38bdf8'); } });
+            }).catch(function () {}).then(function () { busy = false; nextAt = performance.now() + (V.lite ? 300 : 0); });
         }
         function loop(now) {
             if (!running) return;

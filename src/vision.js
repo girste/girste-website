@@ -6,6 +6,16 @@
     var FONT = '500 11px ui-monospace, SFMono-Regular, Menlo, monospace';
     /* Models and libraries are served by this site (see /models): no third-party server is involved. */
     var M = new URL('/models/', location.href).href;
+    /* Phones and small machines get a lighter version of every demo. */
+    var LITE = window.matchMedia('(max-width: 820px), (pointer: coarse)').matches || (navigator.hardwareConcurrency || 8) <= 4;
+    /* On light devices, wait until the page has loaded and settled before starting heavy work. */
+    var idleP = new Promise(function (res) {
+        function go() { setTimeout(res, LITE ? 900 : 0); }
+        if (document.readyState === 'complete') go(); else window.addEventListener('load', go, { once: true });
+    });
+    function idle() { return idleP; }
+    /* Give the browser a moment to scroll and paint between heavy steps. */
+    function breathe() { return new Promise(function (r) { setTimeout(r, 0); }); }
 
     function loadScript(src) {
         return new Promise(function (res, rej) {
@@ -17,9 +27,14 @@
     /* Object detector: SSD Lite MobileNet v2 trained on COCO (80 everyday classes), via TensorFlow.js. */
     var cocoP = null;
     function coco() {
-        if (!cocoP) cocoP = loadScript(M + 'lib/tf.min.js')
-            .then(function () { return loadScript(M + 'lib/coco-ssd.min.js'); })
-            .then(function () { return window.cocoSsd.load({ base: 'lite_mobilenet_v2', modelUrl: M + 'coco/model.json' }); });
+        if (!cocoP) cocoP = idle().then(function () { return loadScript(M + 'lib/tf.min.js'); })
+            .then(function () { try { window.tf.enableProdMode(); } catch (e) {} return loadScript(M + 'lib/coco-ssd.min.js'); })
+            .then(function () { return window.cocoSsd.load({ base: 'lite_mobilenet_v2', modelUrl: M + 'coco/model.json' }); })
+            .then(function (model) {
+                /* one warm-up run compiles the GPU shaders now, instead of freezing the first live frame */
+                var c = document.createElement('canvas'); c.width = c.height = 300;
+                return model.detect(c).then(function () { return model; }, function () { return model; });
+            });
         return cocoP;
     }
 
@@ -32,7 +47,7 @@
                     .then(function (fs) {
                         return mp.HandLandmarker.createFromOptions(fs, {
                             baseOptions: { modelAssetPath: M + 'hands/hand_landmarker.task', delegate: 'GPU' },
-                            runningMode: 'VIDEO', numHands: 2, minHandDetectionConfidence: 0.4, minTrackingConfidence: 0.4
+                            runningMode: 'VIDEO', numHands: LITE ? 1 : 2, minHandDetectionConfidence: 0.4, minTrackingConfidence: 0.4
                         });
                     });
             });
@@ -41,7 +56,7 @@
 
     /* Map source pixels to a canvas that shows the media with object-fit: cover (or contain). */
     function fit(canvas, sw, sh, mode) {
-        var dpr = window.devicePixelRatio || 1, r = canvas.getBoundingClientRect();
+        var dpr = Math.min(window.devicePixelRatio || 1, LITE ? 1.5 : 2), r = canvas.getBoundingClientRect();
         if (canvas.width !== Math.round(r.width * dpr) || canvas.height !== Math.round(r.height * dpr)) {
             canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr);
         }
@@ -104,7 +119,7 @@
         for (var r = 0; r < rows; r++) for (var q = 0; q < cols; q++) jobs.push([cols > 1 ? q * (sw - tw) / (cols - 1) : 0, y0 + (rows > 1 ? r * (bh - th) / (rows - 1) : 0)]);
         var all = [];
         return jobs.reduce(function (p, j) {
-            return p.then(function () {
+            return p.then(breathe).then(function () {
                 c.drawImage(src, j[0], j[1], tw, th, 0, 0, 300, 300);
                 return model.detect(tileCv, 30, min).then(function (res) {
                     res.forEach(function (d) { all.push({ class: d.class, score: d.score, bbox: [j[0] + d.bbox[0] * tw / 300, j[1] + d.bbox[1] * th / 300, d.bbox[2] * tw / 300, d.bbox[3] * th / 300] }); });
@@ -124,7 +139,7 @@
         var step = r.n > 1 ? (sw - tw) / (r.n - 1) : 0, xs = [], all = [], c = tileCv.getContext('2d');
         for (var i = 0; i < r.n; i++) xs.push(i * step);
         return xs.reduce(function (p, x) {
-            return p.then(function () {
+            return p.then(breathe).then(function () {
                 c.drawImage(src, x, ty, tw, th, 0, 0, 300, 300);
                 return model.detect(tileCv, 20, min || 0.35).then(function (preds) {
                     preds.forEach(function (d) {
@@ -256,5 +271,5 @@
         return out;
     }
 
-    window.Vision = { coco: coco, hands: hands, fit: fit, box: box, drawDetections: drawDetections, drawHands: drawHands, BoxCounter: BoxCounter, detectTiled: detectTiled, detectGrid: detectGrid, loadScript: loadScript };
+    window.Vision = { coco: coco, hands: hands, fit: fit, box: box, drawDetections: drawDetections, drawHands: drawHands, BoxCounter: BoxCounter, detectTiled: detectTiled, detectGrid: detectGrid, loadScript: loadScript, lite: LITE, idle: idle };
 })();

@@ -66,7 +66,7 @@
     function camera(root, mode) {
         var video = root.querySelector('video'), canvas = root.querySelector('canvas'), btn = root.querySelector('.lab-start');
         var status = root.querySelector('.hud-status'), fpsEl = root.querySelector('.hud-fps'), out = root.querySelector('.vi-out');
-        var stream = null, model = null, running = false, frames = 0, lastT = 0, game = null;
+        var stream = null, model = null, running = false, frames = 0, lastT = 0, game = null, facing = "user";
         var self = {
             stop: function () {
                 running = false;
@@ -85,9 +85,11 @@
             if (!running) return;
             if (!model || video.readyState < 2) { requestAnimationFrame(tick); return; }
             var vw = video.videoWidth, vh = video.videoHeight;
+            if (V.lite && mode === 'detect' && performance.now() - (self.lastRun || 0) < 300) { requestAnimationFrame(tick); return; }
+            self.lastRun = performance.now();
             var p = mode === 'detect' ? model.detect(video) : Promise.resolve(model.detectForVideo(video, performance.now()));
             p.then(function (res) {
-                var m = V.fit(canvas, vw, vh); m.mirror = true;
+                var m = V.fit(canvas, vw, vh); m.mirror = facing === 'user';
                 if (mode === 'detect') {
                     var counts = V.drawDetections(m, res, 0.5);
                     out.innerHTML = Object.keys(counts).map(function (k) { return '<b>' + counts[k] + '</b> ' + k; }).join(' · ') || 'nothing recognised yet';
@@ -108,7 +110,9 @@
             stopCurrent(); current = self;
             btn.textContent = 'Starting…'; game = new Game();
             var load = mode === 'detect' ? V.coco() : V.hands();
-            navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 960 } }, audio: false })
+            /* on a phone, object detection uses the back camera: you point it at the room */
+            facing = mode === 'detect' && V.lite ? 'environment' : 'user'; root.classList.toggle('rear', facing !== 'user');
+            navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: { ideal: V.lite ? 640 : 960 } }, audio: false })
                 .then(function (s) {
                     stream = s; video.srcObject = s; video.play(); running = true; btn.hidden = true; root.classList.add('live');
                     status.textContent = 'loading model…';
